@@ -62,13 +62,20 @@ public class ResultNode<T extends MinesweeperTileable> {
      * @return true if the simplification was successful, false otherwise
      */
     public boolean simplifyAllRules() {
-        removeDuplicateRules();
-        for (TileSetRule<T> rule : rules) {
-            SimplifyResult simplifyResult = rule.simplify(this);
-            if (simplifyResult.isFailure()) {
-                return false;
+        boolean simplified;
+        do {
+            simplified = false;
+            removeDuplicateRules();
+            for (TileSetRule<T> rule : rules) {
+                SimplifyResult simplifyResult = rule.simplify(this);
+                if (simplifyResult.isFailure()) {
+                    return false;
+                }
+                if (simplifyResult == SimplifyResult.SIMPLIFIED) {
+                    simplified = true;
+                }
             }
-        }
+        } while (simplified);
         return true;
     }
 

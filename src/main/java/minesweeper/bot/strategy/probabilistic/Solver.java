@@ -142,17 +142,12 @@ public class Solver<T extends MinesweeperTileable> {
         BigInteger totalNumCombinations = solutionSet.totalNumCombinations();
         for (TileSet<T> tileSet : tileSets) {
             BigDecimal probability = BigDecimal.ZERO;
-            // BUG HERE, REMOVE CONDITIONAL CHECK FOR 0. IDEALLY IT DOESN'T NEED IT
-            if (solutionSet.size() == 0) {
-                probability = BigDecimal.valueOf(tilingState.density());
-            } else {
-                for (int i = 0; i < solutionSet.size(); i++) {
-                    int numMines = solutionSet.getNumMinesAtSpecificResultNode(i, tileSet);
-                    BigDecimal decimal = new BigDecimal(numCombinationsPerSolution.get(i));
-                    probability = probability.add(decimal.multiply(BigDecimal.valueOf((double) numMines / tileSet.size())));
-                }
-                probability = probability.divide(new BigDecimal(totalNumCombinations), MathContext.DECIMAL128);
+            for (int i = 0; i < solutionSet.size(); i++) {
+                int numMines = solutionSet.getNumMinesAtSpecificResultNode(i, tileSet);
+                BigDecimal decimal = new BigDecimal(numCombinationsPerSolution.get(i));
+                probability = probability.add(decimal.multiply(BigDecimal.valueOf((double) numMines / tileSet.size())));
             }
+            probability = probability.divide(new BigDecimal(totalNumCombinations), MathContext.DECIMAL128);
             tileSet.setProbability(probability.doubleValue());
         }
     }

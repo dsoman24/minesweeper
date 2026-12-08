@@ -131,6 +131,9 @@ public class TileSetRule<T extends MinesweeperTileable> {
         if (result > numTiles()) {
             return SimplifyResult.TOO_BIG;
         }
+        if (numTileSets() == 0) {
+            return SimplifyResult.NO_EFFECT;
+        }
 
         // three simplification scenarios:
         // 1. something like [A] = X, clearly, TileSet [A] must have a value of X
@@ -151,10 +154,10 @@ public class TileSetRule<T extends MinesweeperTileable> {
             return SimplifyResult.SIMPLIFIED;
         }
 
-        // 3. Something like [a + b + c] + [c + d] = 5. Clearly, everything must be 5.
+        // 3. Something like [a + b + c] + [d + e] = 5. Clearly, every tile must be a mine.
         if (numTiles() == result) {
             for (TileSet<T> tileSet : tileSets) {
-                resultNode.put(tileSet, tileSet.size() * result / numTileSets());
+                resultNode.put(tileSet, tileSet.size());
             }
             tileSets.clear();
             result = 0;
